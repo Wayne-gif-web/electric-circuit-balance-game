@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Electric Circuit Balance</title>
+<style>
+body { font-family:Arial; background:#0b132b; color:white; text-align:center; }
+.screen { display:none; }
+.active { display:block; }
+
+.bar {
+ width:300px; height:20px;
+ background:#ccc; margin:10px auto;
+ border-radius:10px;
+}
+
+.fill {
+ height:100%; width:50%;
+ background:#3a86ff;
+ border-radius:10px;
+}
+
+button {
+ padding:10px 15px;
+ margin:5px;
+ font-size:16px;
+}
+</style>
+</head>
+
+<body>
+
+<div id="start" class="screen active">
+<h1>🔌 Electric Circuit Balance</h1>
+<p>Maintain a safe electric current</p>
+<button onclick="startGame()">Start</button>
+</div>
+
+<div id="play" class="screen">
+<p>
+Points: <span id="points">0</span> |
+⭐ <span id="stars">0</span> |
+Level <span id="level">1</span> |
+⏱ <span id="time">30</span>
+</p>
+
+<p>Current Level</p>
+<div class="bar"><div id="current" class="fill"></div></div>
+
+<button onclick="increase()">Increase Voltage</button>
+<button onclick="decrease()">Decrease Voltage</button>
+</div>
+
+<div id="end" class="screen">
+<h1>Circuit Shutdown</h1>
+<p>Points: <span id="fp"></span></p>
+<p>Stars: <span id="fs"></span></p>
+<p>Level: <span id="fl"></span></p>
+<button onclick="location.reload()">Restart</button>
+</div>
+
+<script>
+let points=0, stars=0, level=1, time=30;
+let current=50;
+
+function startGame(){
+ switchScreen("play");
+ drift=setInterval(()=>{
+  current += Math.random()*10 - 5;
+  current=Math.max(0,Math.min(100,current));
+  currentBar.style.width=current+"%";
+
+  if(current>40 && current<60){
+   points+=5;
+   stars++;
+  } else {
+   points-=2;
+  }
+  updateHUD();
+ },1500);
+
+ timer=setInterval(()=>{
+  time--;
+  timeEl.innerText=time;
+  if(time%10===0){ level++; levelEl.innerText=level; }
+  if(time<=0) endGame();
+ },1000);
+}
+
+function increase(){ current+=5; }
+function decrease(){ current-=5; }
+
+function updateHUD(){
+ pointsEl.innerText=points;
+ starsEl.innerText=stars;
+}
+
+function endGame(){
+ fp.innerText=points;
+ fs.innerText=stars;
+ fl.innerText=level;
+ switchScreen("end");
+}
+
+function switchScreen(id){
+ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+}
+
+const pointsEl=document.getElementById("points");
+const starsEl=document.getElementById("stars");
+const levelEl=document.getElementById("level");
+const timeEl=document.getElementById("time");
+const currentBar=document.getElementById("current");
+</script>
+</body>
+</html>
